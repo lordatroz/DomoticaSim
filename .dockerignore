@@ -1,0 +1,44 @@
+# Carpetas de build
+bin/
+obj/
+out/
+publish/
+
+# Configuración de IDE
+.vscode/
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Archivos temporales / sistema
+*.tmp
+*.temp
+*.log
+Thumbs.db
+.DS_Store
+
+# Paquetes NuGet locales
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# Archivos de configuración locales
+appsettings.Development.json
+appsettings.Local.json
+.env
+secrets.json
+
+# Resultados de test
+TestResult*/
+coverage*/
+*.coverage
+*.coveragexml
+*.lcov
+
+# Logs
+logs/
+*.log

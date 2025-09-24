@@ -1,0 +1,44 @@
+﻿@page "/"
+@inject DomoticaSim.Services.SupaService Supa
+@using DomoticaSim.Shared
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4 fw-semibold">Simulación Domótica</h2>
+
+                    @if (Supa.CurrentEmail() is null)
+                    {
+                        <!-- Formulario de login/registro -->
+                        <LoginForm OnLoggedIn="Refrescar" />
+                    }
+                    else
+                    {
+                        <!-- Sesión iniciada -->
+                        <div class="text-center">
+                            <p class="mb-3">
+                                Bienvenido, <span class="fw-bold">@Supa.CurrentEmail()</span>
+                            </p>
+                            <button class="btn btn-danger px-4" @onclick="Salir">Cerrar sesión</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void Refrescar()
+    {
+        StateHasChanged();
+    }
+
+    private async Task Salir()
+    {
+        await Supa.SignOut();
+        StateHasChanged();
+    }
+}

@@ -1,0 +1,54 @@
+@inject DomoticaSim.Services.SupaService Supa
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <h4 class="text-center mb-4 fw-semibold">Login / Registro</h4>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input id="email" class="form-control" @bind="email" type="email" placeholder="ejemplo@correo.com" />
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input id="password" class="form-control" @bind="password" type="password" placeholder="********" />
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <button class="btn btn-primary w-50 me-2" @onclick="DoLogin">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+            </button>
+            <button class="btn btn-outline-secondary w-50" @onclick="DoSignup">
+                <i class="bi bi-person-plus me-1"></i> Registrarme
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(msg))
+        {
+            <div class="alert alert-info mt-3 mb-0 text-center py-2">
+                @msg
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnLoggedIn { get; set; }
+
+    string email = "";
+    string password = "";
+    string msg = "";
+
+    async Task DoLogin()
+    {
+        var ok = await Supa.SignIn(email, password);
+        msg = ok ? "✅ Login exitoso" : "❌ Error en login";
+        if (ok) await OnLoggedIn.InvokeAsync();
+    }
+
+    async Task DoSignup()
+    {
+        var ok = await Supa.SignUp(email, password);
+        msg = ok ? "✅ Registro exitoso (revisa tu correo para confirmar)" : "❌ Error en registro";
+    }
+}
