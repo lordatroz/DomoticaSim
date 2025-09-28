@@ -1,119 +1,94 @@
 @page "/luces"
-@using Microsoft.AspNetCore.Components.Forms
 @using DomoticaSim.Models
 @inject DomoticaSim.Services.SupaService Supa
 @inject DomoticaSim.Services.LightService LightService
 
 <div class="container py-4">
-    <h2 class="mb-4 fw-semibold">Luces</h2>
+    <div class="d-flex align-items-center mb-3">
+        <i class="bi bi-lightbulb-fill me-2 fs-3 text-warning"></i>
+        <h2 class="m-0">Control de luces</h2>
+    </div>
 
     @if (Supa.CurrentEmail() is null)
     {
-        <div class="alert alert-warning">Debes iniciar sesión.</div>
+        <div class="alert alert-warning">
+            Debes iniciar sesión para controlar las luces.
+        </div>
     }
     else
     {
-        <!-- Formulario para crear nuevas luces -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <EditForm Model="@newLight" OnValidSubmit="CrearLuz">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary />
-                    <div class="d-flex gap-2 flex-wrap">
-                        <InputText class="form-control" style="min-width:280px"
-                                   @bind-Value="newLightName"
-                                   placeholder="Nombre de la luz (ej. Sala)" />
-                        <button type="submit" class="btn btn-primary">Crear luz</button>
-                        <button type="button" class="btn btn-outline-secondary" @onclick="RefrescarTodo">Refrescar</button>
-                    </div>
-                </EditForm>
-            </div>
-        </div>
-
         @if (cargando)
         {
-            <div class="text-muted">Cargando...</div>
+            <div class="text-muted">Cargando…</div>
         }
         else if (luces is null || luces.Count == 0)
         {
-            <div class="alert alert-info">No hay luces todavía. Crea una nueva o inserta desde SQL.</div>
+            <div class="alert alert-info">No hay luces registradas. Crea una desde <b>Crear luces</b>.</div>
         }
         else
         {
             <div class="row g-4">
-                <!-- Luces encendidas -->
                 <div class="col-12 col-lg-6">
-                    <div class="card shadow-sm h-100">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white fw-semibold">
+                            Encendidas
+                        </div>
                         <div class="card-body">
-                            <h5 class="card-title mb-3">Encendidas</h5>
-                            <ul class="list-group list-group-flush">
-                                @foreach (var l in luces.Where(x => x.IsOn))
-                                {
-                                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                                        <span class="fw-semibold">@l.Name</span>
-                                        <button class="btn btn-sm btn-danger" @onclick="() => CambiarEstado(l)">Apagar</button>
-                                    </li>
-                                }
-                                @if (!luces.Any(x => x.IsOn))
-                                {
-                                    <li class="list-group-item text-muted">No hay luces encendidas</li>
-                                }
-                            </ul>
+                            @if (!luces.Any(x => x.IsOn))
+                            {
+                                <div class="text-muted">No hay luces encendidas.</div>
+                            }
+                            else
+                            {
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var l in luces.Where(x => x.IsOn))
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span class="fw-semibold">@l.Name</span>
+                                            <button class="btn btn-outline-danger btn-sm" @onclick="() => CambiarEstado(l)">
+                                                Apagar
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
                         </div>
                     </div>
                 </div>
 
-                <!-- Luces apagadas -->
                 <div class="col-12 col-lg-6">
-                    <div class="card shadow-sm h-100">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-secondary text-white fw-semibold">
+                            Apagadas
+                        </div>
                         <div class="card-body">
-                            <h5 class="card-title mb-3">Apagadas</h5>
-                            <ul class="list-group list-group-flush">
-                                @foreach (var l in luces.Where(x => !x.IsOn))
-                                {
-                                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                                        <span class="fw-semibold">@l.Name</span>
-                                        <button class="btn btn-sm btn-success" @onclick="() => CambiarEstado(l)">Encender</button>
-                                    </li>
-                                }
-                                @if (!luces.Any(x => !x.IsOn))
-                                {
-                                    <li class="list-group-item text-muted">No hay luces apagadas</li>
-                                }
-                            </ul>
+                            @if (!luces.Any(x => !x.IsOn))
+                            {
+                                <div class="text-muted">No hay luces apagadas.</div>
+                            }
+                            else
+                            {
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var l in luces.Where(x => !x.IsOn))
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span class="fw-semibold">@l.Name</span>
+                                            <button class="btn btn-success btn-sm" @onclick="() => CambiarEstado(l)">
+                                                Encender
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Historial -->
-            <div class="card shadow-sm mt-4">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">Historial reciente</h5>
-
-                    @if (eventos is null)
-                    {
-                        <div class="text-muted">Cargando…</div>
-                    }
-                    else if (eventos.Count == 0)
-                    {
-                        <div class="text-muted">Aún no hay eventos.</div>
-                    }
-                    else
-                    {
-                        <ul class="list-group list-group-flush">
-                            @foreach (var e in eventos)
-                            {
-                                <li class="list-group-item">
-                                    <span class="fw-semibold">@e.lights?.Name</span>
-                                    <span class="badge @(e.action == "ON" ? "bg-success" : "bg-secondary") ms-2">@e.action</span>
-                                    <span class="text-muted ms-2">por @e.profiles?.email</span>
-                                    <span class="text-muted ms-2">— @e.created_at?.ToLocalTime().ToString("g")</span>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </div>
+            <div class="mt-3">
+                <button class="btn btn-outline-primary btn-sm" @onclick="RefrescarTodo">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refrescar
+                </button>
             </div>
         }
     }
@@ -121,13 +96,7 @@
 
 @code {
     List<Light>? luces;
-    List<DomoticaSim.Services.LightService.LightEventView>? eventos;
-
-    bool cargando = false;
-
-    // Solo para satisfacer el EditForm (no usamos propiedades de este objeto).
-    object newLight = new();
-    string newLightName = string.Empty;
+    bool cargando;
 
     protected override async Task OnInitializedAsync()
     {
@@ -140,24 +109,12 @@
         {
             cargando = true;
             luces = await LightService.GetLights();
-            eventos = await LightService.GetLastEvents(20);
         }
         finally
         {
             cargando = false;
             StateHasChanged();
         }
-    }
-
-    async Task CrearLuz()
-    {
-        if (string.IsNullOrWhiteSpace(newLightName)) return;
-        var uid = Supa.CurrentUserId();
-        if (uid is null) return;
-
-        await LightService.CreateLight(newLightName.Trim(), uid.Value);
-        newLightName = string.Empty;
-        await RefrescarTodo();
     }
 
     async Task CambiarEstado(Light l)
